@@ -370,21 +370,21 @@ export function createRenderer(canvas) {
     bar(218, 30, 110, 12, state.hull / 100, PALETTE.hull, '#1c2740');
     text(`${Math.ceil(state.hull)}%`, 334, 42, 16, PALETTE.text, 'left', '600 ');
 
-    text(`CREDITS ${state.credits.toLocaleString('en-US')} cr`, VIEW.width / 2 - 190, 38, 20, PALETTE.gold, 'center', '700 ');
-    text(`TIME ${clockText(state.timeLeft)}`, VIEW.width / 2, 38, 20, state.timeLeft < 60 ? PALETTE.danger : PALETTE.text, 'center', '700 ');
-    text(`CHARTED ${state.charted}/6`, VIEW.width / 2 + 170, 38, 20, PALETTE.text, 'center', '700 ');
-    text(`ARTIFACTS ${state.artifacts}/3`, VIEW.width / 2 + 300, 38, 20, state.artifacts === 3 ? PALETTE.gold : PALETTE.text, 'center', '700 ');
+    text(`CREDITS ${state.credits.toLocaleString('en-US')} cr`, 500, 38, 20, PALETTE.gold, 'center', '700 ');
+    text(`TIME ${clockText(state.timeLeft)}`, 660, 38, 20, state.timeLeft < 60 ? PALETTE.danger : PALETTE.text, 'center', '700 ');
+    text(`CHARTED ${state.charted}/6`, 820, 38, 20, PALETTE.text, 'center', '700 ');
+    text(`ARTIFACTS ${state.artifacts}/3`, 980, 38, 20, state.artifacts === 3 ? PALETTE.gold : PALETTE.text, 'center', '700 ');
 
     context.fillStyle = 'rgba(28, 39, 64, 0.9)';
-    context.fillRect(VIEW.width - 64, 12, 46, 34);
+    context.fillRect(VIEW.width - 88, 12, 70, 34);
     context.strokeStyle = PALETTE.panelEdge;
-    context.strokeRect(VIEW.width - 64, 12, 46, 34);
-    text(muted ? 'MUTE ✕' : 'SOUND ♪', VIEW.width - 41, 35, 13, PALETTE.muted, 'center', '600 ');
+    context.strokeRect(VIEW.width - 88, 12, 70, 34);
+    text(muted ? 'MUTED ✕' : 'SOUND ♪', VIEW.width - 53, 35, 13, PALETTE.muted, 'center', '600 ');
   }
 
   function drawLog(state) {
     const x = 16;
-    const y = VIEW.height - 158;
+    const y = VIEW.height - 178;
     const w = 470;
     const h = 142;
     context.fillStyle = PALETTE.panel;
@@ -456,7 +456,7 @@ export function createRenderer(canvas) {
   }
 
   function drawHints() {
-    text('W/↑ thrust · A/D steer · S brake · E scan · SPACE dock · P pause · M mute · Click a world to target it', VIEW.width / 2, VIEW.height - 24, 14, PALETTE.dim, 'center');
+    text('W/↑ thrust · A/D steer · S brake · E scan · SPACE dock · P pause · M mute · Click a world to target it', VIEW.width / 2, VIEW.height - 14, 14, PALETTE.dim, 'center');
   }
 
   function button(id, label, x, y, w, h, primary) {
@@ -516,10 +516,12 @@ export function createRenderer(canvas) {
 
   /** Paint one frame and return this screen's clickable regions (logical coords). */
   function draw(state, screen, best, muted) {
-    // Camera: drift around Harbor on the title, follow the ship everywhere else.
+    // Camera: Harbor and the parked ship sit left of the title panel on the
+    // title, so the backdrop shows the game instead of empty space; follow the
+    // ship everywhere else.
     if (screen === SCREEN_TITLE || screen === SCREEN_HOWTO) {
-      camera.x = Math.max(0, Math.min(WORLD.width - VIEW.width, HARBOR.x - VIEW.width / 2 + Math.sin(state.elapsed * 0.05) * 60));
-      camera.y = Math.max(0, Math.min(WORLD.height - VIEW.height, HARBOR.y - VIEW.height / 2));
+      camera.x = Math.max(0, Math.min(WORLD.width - VIEW.width, 270 + Math.sin(state.elapsed * 0.05) * 40));
+      camera.y = Math.max(0, Math.min(WORLD.height - VIEW.height, 676));
     } else {
       camera.x = Math.max(0, Math.min(WORLD.width - VIEW.width, state.ship.x - VIEW.width / 2));
       camera.y = Math.max(0, Math.min(WORLD.height - VIEW.height, state.ship.y - VIEW.height / 2));
@@ -561,19 +563,19 @@ export function createRenderer(canvas) {
         { id: 'play', label: '▶  LAUNCH', w: 220, primary: true },
         { id: 'howto', label: 'HOW TO PLAY', w: 220, primary: false },
       ]);
-      text(`Best haul: ${best.toLocaleString('en-US')} cr`, VIEW.width / 2, VIEW.height / 2 + 176, 17, PALETTE.muted, 'center');
-      text('W/↑ thrust · A/D steer · E scan · SPACE dock · P pause · M mute', VIEW.width / 2, VIEW.height / 2 + 204, 15, PALETTE.dim, 'center');
+      text(`Best haul: ${best.toLocaleString('en-US')} cr`, VIEW.width / 2, VIEW.height / 2 + 188, 17, PALETTE.muted, 'center');
+      text('W/↑ thrust · A/D steer · E scan · SPACE dock · P pause · M mute', VIEW.width / 2, VIEW.height / 2 + 216, 15, PALETTE.dim, 'center');
       return regions;
     }
 
     drawHud(state, muted);
     drawLog(state);
     drawMinimap(state);
-    drawBanner(state);
+    if (screen === SCREEN_PLAY || screen === SCREEN_PAUSED) drawBanner(state);
 
     if (screen === SCREEN_PLAY) {
       drawHints();
-      return [{ id: 'mute', x: VIEW.width - 64, y: 12, w: 46, h: 34 }];
+      return [{ id: 'mute', x: VIEW.width - 88, y: 12, w: 70, h: 34 }];
     }
     if (screen === SCREEN_HOWTO) {
       return drawPanel('HOW TO PLAY', HOWTO_LINES, null, [

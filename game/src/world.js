@@ -123,7 +123,8 @@ export function createWorld(random) {
       return events;
     }
     const world = body;
-    if (!world.collected) {
+    const wasCollected = world.collected;
+    if (!wasCollected) {
       world.collected = true;
       world.charted = true;
       state.charted += 1;
@@ -142,7 +143,7 @@ export function createWorld(random) {
       addLog(state, `Artifact recovered on ${world.name}! (${state.artifacts}/3)`);
       setBanner(state, 'ARTIFACT RECOVERED', `${state.artifacts} of 3 alien artifacts secured.`);
       events |= EVENT_ARTIFACT | EVENT_DISCOVERY;
-    } else if (world.collected) {
+    } else if (wasCollected) {
       addLog(state, `${world.name} is stripped bare — nothing left to salvage.`);
     }
     return events;
@@ -235,8 +236,12 @@ export function createWorld(random) {
       }
     }
 
-    // Prompts for the renderer: what the ship could do from right here.
-    state.dockPrompt = dockTarget(state);
+    // Prompts for the renderer: what the ship could usefully do from right here.
+    // A stripped world offers no dock prompt unless its artifact is still aboard.
+    const dockable = dockTarget(state);
+    state.dockPrompt = dockable !== null
+      && (dockable.id === HARBOR.id || !dockable.collected || (dockable.artifact && !dockable.artifactTaken))
+      ? dockable : null;
     state.scanPrompt = state.scan === null ? scanTarget(state) : null;
 
     // Asteroids: a hit costs hull and throws the ship clear.
